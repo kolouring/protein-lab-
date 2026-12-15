@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protein Synthesis Lab</title>
+<style>
+:root{
+  --bg:#f4f6fb; --panel:#ffffff; --ink:#15203a; --muted:#5b6b86;
+  --line:#dfe5f0; --accent:#4f6ef2; --accent-ink:#ffffff;
+  --nucleus:#7c5cff; --cyto:#19a383; --good:#1a9c5b; --bad:#d8503a;
+  --chip:#eef1f8;
+  --A:#e0564f; --T:#3f7fd6; --U:#e59a2b; --G:#2fa36b; --C:#9a56c9;
+  --radius:14px; --shadow:0 6px 22px rgba(20,32,58,.08);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1424; --panel:#161e33; --ink:#eaf0fb; --muted:#9aa8c4;
+  --line:#28324c; --chip:#1e2740; --shadow:0 6px 22px rgba(0,0,0,.4);
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1424; --panel:#161e33; --ink:#eaf0fb; --muted:#9aa8c4;
+  --line:#28324c; --chip:#1e2740; --shadow:0 6px 22px rgba(0,0,0,.4);
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0 .1em}
+.sub{color:var(--muted);margin:0 0 14px;font-size:.95rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin:14px 0}
+.loc{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:.82rem;padding:5px 11px;border-radius:999px;color:#fff}
+.loc.nuc{background:var(--nucleus)} .loc.cyt{background:var(--cyto)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+.pill{font-size:.75rem;padding:4px 10px;border-radius:999px;background:var(--chip);color:var(--muted);border:1px solid var(--line)}
+.pill.on{background:var(--accent);color:#fff;border-color:transparent}
+.pill.done{background:var(--good);color:#fff;border-color:transparent}
+h2{font-size:1.15rem;margin:.1em 0 .3em}
+.hint{color:var(--muted);font-size:.92rem;margin:.2em 0 1em}
+.seqrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.lbl{font-size:.72rem;color:var(--muted);width:100%;text-transform:uppercase;letter-spacing:.04em}
+.base{width:38px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:9px;font-weight:700;font-size:1.1rem;border:1px solid var(--line);background:var(--chip)}
+.base[data-b="A"]{color:var(--A)} .base[data-b="T"]{color:var(--T)}
+.base[data-b="U"]{color:var(--U)} .base[data-b="G"]{color:var(--G)} .base[data-b="C"]{color:var(--C)}
+.base.empty{color:var(--muted);border-style:dashed;background:transparent}
+.base.cur{outline:3px solid var(--accent);outline-offset:1px}
+.base.good{border-color:var(--good)}
+.palette{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.btn{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:600;padding:10px 16px;border-radius:10px}
+.btn:hover{border-color:var(--accent)}
+.btn.base-btn{width:52px;font-size:1.15rem;font-weight:800}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn.primary:disabled{opacity:.45;cursor:not-allowed}
+.feedback{min-height:1.4em;font-weight:600;font-size:.92rem;margin-top:6px}
+.feedback.ok{color:var(--good)} .feedback.no{color:var(--bad)}
+.codon{display:inline-flex;gap:3px;padding:5px;border-radius:9px;border:1px solid var(--line);margin:3px}
+.codon.active{outline:3px solid var(--accent);outline-offset:2px}
+.codon.done{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,transparent)}
+.codon .base{width:30px;height:34px;font-size:.95rem}
+.aa{display:inline-block;padding:7px 12px;border-radius:9px;background:var(--cyto);color:#fff;font-weight:700;font-size:.88rem;margin:3px}
+.aa.stop{background:var(--bad)}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;min-height:20px}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+table.code{border-collapse:collapse;width:100%;font-size:.82rem;margin-top:8px}
+table.code th,table.code td{border:1px solid var(--line);padding:5px 7px;text-align:left}
+table.code th{background:var(--chip)}
+details{margin-top:8px} summary{cursor:pointer;font-weight:600}
+.concept{color:var(--accent);font-weight:700;cursor:help;border-bottom:1px dotted var(--accent)}
+.glossary dt{font-weight:700;margin-top:8px}
+.glossary dd{margin:0 0 2px;color:var(--muted);font-size:.9rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.hidden{display:none}
+.tag{font-size:.75rem;color:var(--muted)}
+.bigok{text-align:center;padding:10px}
+.bigok .aa{font-size:1rem}
+.foot{color:var(--muted);font-size:.82rem;text-align:center;margin:20px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧬 Protein Synthesis Lab</h1>
+  <p class="sub">Build a protein with your own hands: transcribe DNA, process the mRNA, then translate it at the ribosome. Watch where each step happens.</p>
+
+  <div class="steps" id="progress"></div>
+
+  <!-- STAGE 1: TRANSCRIPTION -->
+  <section class="panel" id="s1">
+    <span class="loc nuc">● Nucleus</span>
+    <h2>Step 1 — Transcription</h2>
+    <p class="hint"><span class="concept" title="The enzyme that reads DNA and builds mRNA.">RNA polymerase</span> reads the DNA <span class="concept" title="The DNA strand that is read to make mRNA, read 3′→5′.">template strand</span> and builds <span class="concept" title="Messenger RNA — the copy of the gene that leaves the nucleus.">mRNA</span>. Pair each DNA base with its RNA partner. Remember: RNA uses <b>U</b> (uracil) instead of T. &nbsp;<b>A→U, T→A, G→C, C→G</b>.</p>
+
+    <div class="seqrow"><span class="lbl">DNA template strand (read 3′ → 5′)</span><div id="dnaRow" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+    <div class="seqrow"><span class="lbl">mRNA you are building (5′ → 3′)</span><div id="mrnaRow" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+
+    <div class="palette">
+      <button class="btn base-btn" data-b="A">A</button>
+      <button class="btn base-btn" data-b="U">U</button>
+      <button class="btn base-btn" data-b="G">G</button>
+      <button class="btn base-btn" data-b="C">C</button>
+    </div>
+    <div class="feedback" id="fb1"></div>
+    <div class="row"><button class="btn primary" id="next1" disabled>Next: process the mRNA →</button></div>
+  </section>
+
+  <!-- STAGE 2: PROCESSING -->
+  <section class="panel hidden" id="s2">
+    <span class="loc nuc">● Nucleus</span>
+    <h2>Step 2 — RNA processing</h2>
+    <p class="hint">Before it can leave, the <span class="concept" title="The first mRNA copy, before processing.">pre-mRNA</span> is finished off. Do all three:</p>
+    <div class="choices" id="procBtns">
+      <button class="btn" data-p="cap">Add 5′ cap</button>
+      <button class="btn" data-p="tail">Add poly-A tail</button>
+      <button class="btn" data-p="splice">Splice out introns</button>
+    </div>
+    <div class="seqrow"><div id="procRow" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div></div>
+    <div class="feedback" id="fb2"></div>
+    <details><summary>What did each do?</summary>
+      <p class="hint" style="margin-top:8px"><b>5′ cap</b> &amp; <b>poly-A tail</b> protect the ends of the mRNA. <b>Splicing</b> (done by the <span class="concept" title="The complex that removes introns.">spliceosome</span>) removes non-coding <b>introns</b> and joins the coding <b>exons</b>. The result is <b>mature mRNA</b>, which exits through a <b>nuclear pore</b>.</p>
+    </details>
+    <div class="row"><button class="btn primary" id="next2" disabled>Send mRNA to the ribosome →</button></div>
+  </section>
+
+  <!-- STAGE 3: TRANSLATION -->
+  <section class="panel hidden" id="s3">
+    <span class="loc cyt">● Cytoplasm · Ribosome</span>
+    <h2>Step 3 — Translation</h2>
+    <p class="hint">The <span class="concept" title="Built from rRNA + protein; reads mRNA in codons.">ribosome</span> reads the mRNA in <span class="concept" title="A group of 3 bases that codes for one amino acid.">codons</span> (groups of 3). For each codon, a <span class="concept" title="Transfer RNA carries an amino acid; its anticodon matches the codon.">tRNA</span> brings the matching <span class="concept" title="The building blocks of proteins.">amino acid</span>. Pick the right one — use the chart if you need it.</p>
+
+    <div class="seqrow"><span class="lbl">Mature mRNA, split into codons</span></div>
+    <div id="codonRow"></div>
+
+    <div id="transArea">
+      <p class="tag" id="codonPrompt"></p>
+      <div class="choices" id="aaChoices"></div>
+    </div>
+    <div class="feedback" id="fb3"></div>
+
+    <div class="seqrow"><span class="lbl">Growing polypeptide chain</span></div>
+    <div class="chain" id="chain"></div>
+
+    <details><summary>Genetic code (codon → amino acid)</summary>
+      <table class="code"><thead><tr><th>Codon</th><th>Amino acid</th><th>Note</th></tr></thead>
+      <tbody id="codeTable"></tbody></table>
+    </details>
+  </section>
+
+  <!-- DONE -->
+  <section class="panel hidden" id="s4">
+    <span class="loc cyt">● Cytoplasm</span>
+    <h2>✅ Protein complete!</h2>
+    <div class="bigok"><div class="chain" id="finalChain" style="justify-content:center"></div></div>
+    <p class="hint">A <b>peptide bond</b> joins each amino acid (built by <b>peptidyl transferase</b>, an rRNA <b>ribozyme</b>). At the <b>stop codon</b> a <b>release factor</b> frees the finished <b>polypeptide</b>, which folds into a working <b>protein</b>.</p>
+    <div class="row"><button class="btn primary" id="restart">↺ Run it again</button></div>
+  </section>
+
+  <section class="panel">
+    <h2>📖 Concept glossary</h2>
+    <dl class="glossary">
+      <dt>Transcription <span class="tag">(nucleus)</span></dt><dd>Copying a gene from DNA into mRNA.</dd>
+      <dt>Translation <span class="tag">(ribosome, cytoplasm)</span></dt><dd>Reading mRNA codons to build a protein.</dd>
+      <dt>Template strand</dt><dd>The DNA strand read to make mRNA (3′→5′).</dd>
+      <dt>Codon / Anticodon</dt><dd>3-base mRNA unit / its matching 3-base tRNA unit.</dd>
+      <dt>Start / Stop codon</dt><dd>AUG begins translation; UAA, UAG, UGA end it.</dd>
+      <dt>A / P / E sites</dt><dd>Ribosome slots: tRNA arrives (A), chain grows (P), tRNA exits (E).</dd>
+    </dl>
+  </section>
+
+  <p class="foot">Protein Synthesis Lab · an interactive study tool</p>
+</div>
+
+<script>
+// ---- Example gene ----------------------------------------------------
+// DNA template (3'->5'): TAC AAA CCG ATT  ->  mRNA: AUG UUU GGC UAA
+const DNA = "TACAAACCGATT".split("");
+const PAIR = {A:"U", T:"A", G:"C", C:"G"};          // DNA base -> mRNA base
+const CODE = {
+  AUG:{aa:"Met", note:"Start"}, UUU:{aa:"Phe", note:""},
+  GGC:{aa:"Gly", note:""}, UAA:{aa:"Stop", note:"Stop"},
+  UGG:{aa:"Trp",note:""}, GCU:{aa:"Ala",note:""}, UAC:{aa:"Tyr",note:""}, CAU:{aa:"His",note:""}
+};
+const stages = ["Transcription","Processing","Translation","Protein"];
+let stage = 0;
+
+// ---- progress bar ----------------------------------------------------
+const prog = document.getElementById("progress");
+function drawProgress(){
+  prog.innerHTML = "";
+  stages.forEach((s,i)=>{
+    const p=document.createElement("span");
+    p.className="pill"+(i<stage?" done":"")+(i===stage?" on":"");
+    p.textContent=(i<stage?"✓ ":"")+s;
+    prog.appendChild(p);
+  });
+}
+
+// ---- STAGE 1: transcription -----------------------------------------
+const dnaRow=document.getElementById("dnaRow"), mrnaRow=document.getElementById("mrnaRow");
+let built=[];               // mRNA bases the user has placed
+function baseEl(b){const d=document.createElement("div");d.className="base";d.dataset.b=b;d.textContent=b;return d;}
+function emptyEl(){const d=document.createElement("div");d.className="base empty";d.textContent="?";return d;}
+function renderTranscription(){
+  dnaRow.innerHTML=""; mrnaRow.innerHTML="";
+  DNA.forEach((b,i)=>{
+    const d=baseEl(b); if(i===built.length)d.classList.add("cur"); dnaRow.appendChild(d);
+    if(i<built.length){const m=baseEl(built[i]);m.classList.add("good");mrnaRow.appendChild(m);}
+    else{const e=emptyEl();if(i===built.length)e.classList.add("cur");mrnaRow.appendChild(e);}
+  });
+}
+document.querySelectorAll(".base-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    if(built.length>=DNA.length)return;
+    const want=PAIR[DNA[built.length]], got=btn.dataset.b, fb=document.getElementById("fb1");
+    if(got===want){
+      built.push(got); renderTranscription();
+      fb.textContent="Correct! "+DNA[built.length-1]+" pairs with "+got+"."; fb.className="feedback ok";
+      if(built.length===DNA.length){
+        fb.textContent="mRNA complete: 5′-"+built.join("")+"-3′  🎉"; document.getElementById("next1").disabled=false;
+      }
+    } else {
+      fb.textContent="Not quite — DNA "+DNA[built.length]+" pairs with "+want+" (A↔U, T↔A, G↔C, C↔G). Try again.";
+      fb.className="feedback no";
+    }
+  });
+});
+
+// ---- STAGE 2: processing --------------------------------------------
+let proc={cap:false,tail:false,splice:false};
+function renderProc(){
+  const row=document.getElementById("procRow"); row.innerHTML="";
+  if(proc.cap){const c=document.createElement("span");c.className="aa";c.textContent="5′ cap";c.style.background="#c08a2e";row.appendChild(c);}
+  built.forEach(b=>row.appendChild(baseEl(b)));
+  if(proc.tail){const t=document.createElement("span");t.className="aa";t.textContent="AAAA… tail";t.style.background="#c08a2e";row.appendChild(t);}
+}
+document.querySelectorAll("#procBtns .btn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const k=btn.dataset.p; proc[k]=true; btn.classList.add("primary"); btn.disabled=true;
+    renderProc();
+    const fb=document.getElementById("fb2");
+    const msg={cap:"5′ cap added — protects the front.",tail:"Poly-A tail added — protects the end.",splice:"Introns removed, exons joined. Now it's mature mRNA."};
+    fb.textContent=msg[k]; fb.className="feedback ok";
+    if(proc.cap&&proc.tail&&proc.splice){document.getElementById("next2").disabled=false;
+      fb.textContent="Mature mRNA ready — heading out through a nuclear pore to the ribosome!";}
+  });
+});
+
+// ---- STAGE 3: translation -------------------------------------------
+let codons=[], cIndex=0, chain=[];
+function splitCodons(){codons=[];for(let i=0;i<built.length;i+=3)codons.push(built.slice(i,i+3).join(""));}
+function renderCodonRow(){
+  const row=document.getElementById("codonRow"); row.innerHTML="";
+  codons.forEach((c,i)=>{
+    const box=document.createElement("span");
+    box.className="codon"+(i===cIndex?" active":"")+(i<cIndex?" done":"");
+    c.split("").forEach(b=>box.appendChild(baseEl(b)));
+    row.appendChild(box);
+  });
+}
+function renderChain(el){
+  el.innerHTML="";
+  chain.forEach((aa,i)=>{
+    const s=document.createElement("span"); s.className="aa"+(aa==="Stop"?" stop":""); s.textContent=aa;
+    el.appendChild(s);
+    if(i<chain.length-1&&chain[i+1]!=="Stop"){const d=document.createElement("span");d.textContent="–";d.style.color="var(--muted)";el.appendChild(d);}
+  });
+}
+function nextCodon(){
+  const prompt=document.getElementById("codonPrompt"), choicesEl=document.getElementById("aaChoices");
+  renderCodonRow();
+  if(cIndex>=codons.length){finish();return;}
+  const codon=codons[cIndex], correct=CODE[codon].aa;
+  prompt.innerHTML="Codon <b>"+codon+"</b> "+(cIndex===0?"(the start codon)":"")+" → which amino acid does its tRNA bring?";
+  // build choices: correct + 3 distractors
+  const pool=[...new Set(Object.values(CODE).map(x=>x.aa))].filter(a=>a!==correct);
+  const opts=[correct]; while(opts.length<4&&pool.length){const r=pool.splice(Math.floor(Math.random()*pool.length),1)[0];opts.push(r);}
+  opts.sort(()=>Math.random()-.5);
+  choicesEl.innerHTML="";
+  opts.forEach(a=>{
+    const b=document.createElement("button"); b.className="btn"; b.textContent=a;
+    b.addEventListener("click",()=>{
+      const fb=document.getElementById("fb3");
+      if(a===correct){
+        chain.push(a); fb.textContent=(a==="Stop")?"Stop codon reached — release factor ends translation!":"Peptide bond formed — "+a+" added to the chain.";
+        fb.className="feedback ok"; cIndex++; renderChain(document.getElementById("chain")); nextCodon();
+      } else {
+        fb.textContent=a+" isn't right for "+codon+". Check the genetic code chart below."; fb.className="feedback no";
+      }
+    });
+    choicesEl.appendChild(b);
+  });
+}
+function buildCodeTable(){
+  const tb=document.getElementById("codeTable");
+  ["AUG","UUU","GGC","UAA"].forEach(c=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML="<td><b>"+c+"</b></td><td>"+CODE[c].aa+"</td><td>"+CODE[c].note+"</td>";
+    tb.appendChild(tr);
+  });
+}
+function finish(){
+  document.getElementById("transArea").classList.add("hidden");
+  goStage(3);
+  renderChain(document.getElementById("finalChain"));
+}
+
+// ---- stage navigation ------------------------------------------------
+function goStage(n){
+  stage=n; drawProgress();
+  ["s1","s2","s3","s4"].forEach((id,i)=>document.getElementById(id).classList.toggle("hidden",i!==n && !(n===3&&i===2)));
+  // keep translation panel visible under the done panel? simpler: show only target
+  ["s1","s2","s3","s4"].forEach((id,i)=>document.getElementById(id).classList.toggle("hidden",i!==n));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.getElementById("next1").addEventListener("click",()=>{goStage(1);renderProc();});
+document.getElementById("next2").addEventListener("click",()=>{goStage(2);splitCodons();cIndex=0;chain=[];nextCodon();});
+document.getElementById("restart").addEventListener("click",()=>location.reload());
+
+// ---- init ------------------------------------------------------------
+drawProgress(); renderTranscription(); buildCodeTable();
+</script>
+</body>
+</html>
