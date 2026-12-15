@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AP Biology Study Hub</title>
+<style>
+:root{
+  --bg:#f4f6fb; --panel:#ffffff; --ink:#15203a; --muted:#5b6b86;
+  --line:#dfe5f0; --accent:#4f6ef2; --good:#1a9c5b; --bad:#d8503a; --chip:#eef1f8;
+  --nucleus:#7c5cff; --cyto:#19a383;
+  --A:#e0564f; --T:#3f7fd6; --U:#e59a2b; --G:#2fa36b; --C:#9a56c9;
+  --radius:14px; --shadow:0 6px 22px rgba(20,32,58,.08);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1424; --panel:#161e33; --ink:#eaf0fb; --muted:#9aa8c4;
+  --line:#28324c; --chip:#1e2740; --shadow:0 6px 22px rgba(0,0,0,.4);
+}}
+:root[data-theme="dark"]{--bg:#0e1424;--panel:#161e33;--ink:#eaf0fb;--muted:#9aa8c4;--line:#28324c;--chip:#1e2740;--shadow:0 6px 22px rgba(0,0,0,.4);}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding:16px}
+h1{font-size:1.55rem;margin:.1em 0}
+.sub{color:var(--muted);margin:.2em 0 14px;font-size:.95rem}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 4px}
+.tab{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:600;font-size:.84rem;padding:8px 12px;border-radius:10px;display:flex;gap:7px;align-items:center}
+.tab:hover{border-color:var(--accent)}
+.tab.on{background:var(--accent);color:#fff;border-color:transparent}
+.tab .u{font-weight:800;opacity:.8}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:14px 0}
+.badge{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.03em;padding:4px 11px;border-radius:999px;color:#fff;margin-bottom:8px}
+h2{font-size:1.25rem;margin:.1em 0 .35em}
+.overview{color:var(--ink);font-size:.96rem;margin:.2em 0 .9em}
+.terms{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.term{font-size:.78rem;padding:4px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--line);color:var(--muted)}
+.qwrap{margin-top:14px}
+.q{border-top:1px solid var(--line);padding:14px 0}
+.q:first-child{border-top:none}
+.qtext{font-weight:600;margin-bottom:9px}
+.qtext .n{color:var(--accent);margin-right:6px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{cursor:pointer;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:10px 13px;border-radius:9px}
+.opt:hover{border-color:var(--accent)}
+.opt.correct{border-color:var(--good);background:color-mix(in srgb,var(--good) 13%,transparent);font-weight:600}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.opt:disabled{cursor:default}
+.explain{margin-top:8px;font-size:.88rem;color:var(--muted);padding:8px 11px;background:var(--chip);border-radius:8px;display:none}
+.explain.show{display:block}
+.explain b{color:var(--ink)}
+.score{margin-top:14px;font-weight:700;color:var(--accent)}
+.btn{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:600;padding:10px 16px;border-radius:10px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:transparent}
+.aptip{background:color-mix(in srgb,var(--accent) 11%,transparent);border-left:3px solid var(--accent);border-radius:8px;padding:8px 12px;margin:12px 0;font-size:.86rem}
+.aptip b{color:var(--accent)}
+.foot{color:var(--muted);font-size:.82rem;text-align:center;margin:22px 0}
+/* ---- protein lab ---- */
+.lab{border:1px dashed var(--accent);border-radius:12px;padding:16px;margin-top:14px}
+.loc{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:.8rem;padding:5px 11px;border-radius:999px;color:#fff;margin-bottom:6px}
+.loc.nuc{background:var(--nucleus)} .loc.cyt{background:var(--cyto)}
+.labsteps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.pill{font-size:.74rem;padding:4px 10px;border-radius:999px;background:var(--chip);color:var(--muted);border:1px solid var(--line)}
+.pill.on{background:var(--accent);color:#fff;border-color:transparent}.pill.done{background:var(--good);color:#fff;border-color:transparent}
+.hint{color:var(--muted);font-size:.9rem;margin:.2em 0 .8em}
+.seqrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:9px 0}
+.lbl{font-size:.7rem;color:var(--muted);width:100%;text-transform:uppercase;letter-spacing:.04em}
+.base{width:34px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-weight:700;font-size:1rem;border:1px solid var(--line);background:var(--chip)}
+.base[data-b="A"]{color:var(--A)}.base[data-b="T"]{color:var(--T)}.base[data-b="U"]{color:var(--U)}.base[data-b="G"]{color:var(--G)}.base[data-b="C"]{color:var(--C)}
+.base.empty{color:var(--muted);border-style:dashed;background:transparent}
+.base.cur{outline:3px solid var(--accent);outline-offset:1px}.base.good{border-color:var(--good)}
+.palette{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.base-btn{width:48px;font-size:1.1rem;font-weight:800}
+.feedback{min-height:1.3em;font-weight:600;font-size:.9rem;margin-top:6px}
+.feedback.ok{color:var(--good)}.feedback.no{color:var(--bad)}
+.codon{display:inline-flex;gap:3px;padding:5px;border-radius:9px;border:1px solid var(--line);margin:3px}
+.codon.active{outline:3px solid var(--accent);outline-offset:2px}.codon.done{border-color:var(--good)}
+.codon .base{width:28px;height:32px;font-size:.9rem}
+.aa{display:inline-block;padding:6px 11px;border-radius:9px;background:var(--cyto);color:#fff;font-weight:700;font-size:.85rem;margin:3px}
+.aa.stop{background:var(--bad)}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;min-height:18px}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧬 AP Biology Study Hub</h1>
+  <p class="sub">All 8 units — key concepts and a quick quiz for each. Unit 6 has a hands-on protein synthesis lab. Great for review before a test or the AP exam.</p>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="content"></div>
+
+  <p class="foot">AP Biology Study Hub · an interactive review tool</p>
+</div>
+
+<script>
+// ============ UNIT DATA ============
+const COLORS=["#e0564f","#e59a2b","#2fa36b","#19a383","#3f7fd6","#4f6ef2","#7c5cff","#9a56c9"];
+const UNITS=[
+{t:"Chemistry of Life",
+ o:"Life is built on the unique properties of <b>water</b> and <b>carbon</b>, and on four classes of macromolecules. Polar water forms <b>hydrogen bonds</b>, giving it cohesion, adhesion, and a high specific heat. Monomers link into polymers by <b>dehydration synthesis</b> and break apart by <b>hydrolysis</b>.",
+ terms:["hydrogen bonding","cohesion/adhesion","specific heat","carbohydrates","lipids","proteins","nucleic acids","monomer/polymer","dehydration synthesis","hydrolysis","protein structure (1°–4°)","pH / acids & bases"],
+ q:[
+  {q:"What type of bond forms between adjacent water molecules?",o:["Ionic bond","Hydrogen bond","Peptide bond","Covalent bond"],a:1,e:"Water is polar, so a slightly positive H of one molecule attracts the slightly negative O of another — a hydrogen bond."},
+  {q:"The monomers of proteins are:",o:["Nucleotides","Monosaccharides","Amino acids","Fatty acids"],a:2,e:"Amino acids link by peptide bonds to form polypeptides."},
+  {q:"Joining two monomers while removing a water molecule is called:",o:["Hydrolysis","Dehydration synthesis","Denaturation","Oxidation"],a:1,e:"Dehydration synthesis (condensation) builds polymers and releases water; hydrolysis is the reverse."},
+  {q:"Which macromolecule stores and transmits genetic information?",o:["Lipids","Carbohydrates","Nucleic acids","Proteins"],a:2,e:"DNA and RNA are nucleic acids, made of nucleotide monomers."},
+  {q:"Water resists temperature change well because of its:",o:["Low density","High specific heat","Nonpolarity","Small size"],a:1,e:"Breaking many hydrogen bonds absorbs a lot of energy, giving water a high specific heat."}
+ ]},
+{t:"Cell Structure & Function",
+ o:"Cells are the basic unit of life. <b>Prokaryotes</b> lack a nucleus; <b>eukaryotes</b> have membrane-bound organelles. The <b>endosymbiotic theory</b> explains mitochondria and chloroplasts. The <b>fluid-mosaic</b> membrane controls transport: passive (diffusion, <b>osmosis</b>, facilitated) needs no energy; <b>active transport</b> uses ATP.",
+ terms:["prokaryote vs eukaryote","nucleus","mitochondria","chloroplast","ER & Golgi","ribosomes","endosymbiosis","surface-area-to-volume","phospholipid bilayer","osmosis / tonicity","active vs passive transport","endo/exocytosis"],
+ q:[
+  {q:"Which organelle is the site of cellular respiration (ATP production)?",o:["Chloroplast","Golgi apparatus","Mitochondrion","Lysosome"],a:2,e:"Mitochondria carry out aerobic respiration to make ATP."},
+  {q:"The theory that mitochondria and chloroplasts were once free-living prokaryotes is:",o:["Cell theory","Endosymbiotic theory","Fluid mosaic model","Natural selection"],a:1,e:"Evidence: their own DNA, double membranes, and ribosomes."},
+  {q:"The diffusion of water across a membrane is called:",o:["Osmosis","Active transport","Exocytosis","Phagocytosis"],a:0,e:"Osmosis moves water from high to low water potential — no energy needed."},
+  {q:"Moving a solute against its concentration gradient requires:",o:["Simple diffusion","Osmosis","Active transport (ATP)","Facilitated diffusion"],a:2,e:"Against the gradient = uphill = needs energy (ATP), e.g. the sodium–potassium pump."},
+  {q:"An animal cell placed in a hypertonic solution will:",o:["Swell and burst","Lose water and shrink","Stay the same","Gain solutes"],a:1,e:"Water leaves toward the higher solute concentration outside, so the cell shrivels."}
+ ]},
+{t:"Cellular Energetics",
+ o:"<b>Enzymes</b> lower <b>activation energy</b> by binding substrate at their active site. <b>Photosynthesis</b> captures light: light reactions in the <b>thylakoid</b>, the <b>Calvin cycle</b> in the stroma. <b>Cellular respiration</b> releases energy: glycolysis (cytoplasm), Krebs cycle (matrix), electron transport chain (inner membrane).",
+ terms:["enzymes / active site","activation energy","denaturation","ATP","light reactions (thylakoid)","Calvin cycle (stroma)","glycolysis","Krebs cycle","electron transport chain","oxygen as final acceptor","fermentation","inhibitors"],
+ q:[
+  {q:"Enzymes speed up reactions by lowering the:",o:["Temperature","Activation energy","Substrate amount","pH"],a:1,e:"Enzymes provide a lower-energy pathway; they are not consumed."},
+  {q:"The light-dependent reactions of photosynthesis occur in the:",o:["Stroma","Thylakoid membrane","Cytoplasm","Matrix"],a:1,e:"Thylakoid membranes hold the photosystems; the Calvin cycle runs in the stroma."},
+  {q:"Glycolysis takes place in the:",o:["Mitochondrial matrix","Cytoplasm","Nucleus","Thylakoid"],a:1,e:"Glycolysis splits glucose in the cytoplasm and doesn't require oxygen."},
+  {q:"The final electron acceptor in aerobic respiration is:",o:["Carbon dioxide","Water","Oxygen","Glucose"],a:2,e:"O₂ accepts electrons at the end of the ETC, forming water."},
+  {q:"The Calvin cycle produces sugar in the:",o:["Thylakoid","Stroma","Cytoplasm","Matrix"],a:1,e:"The stroma is the fluid around the thylakoids where CO₂ is fixed."}
+ ]},
+{t:"Cell Communication & Cell Cycle",
+ o:"Cells signal in three steps: <b>reception</b> (a ligand binds a receptor), <b>transduction</b> (a relay of molecules), and <b>response</b>. <b>Feedback</b> keeps systems balanced (negative) or amplifies them (positive). The <b>cell cycle</b> (interphase → mitosis) is controlled by <b>checkpoints</b>; losing that control leads to cancer.",
+ terms:["ligand / receptor","signal transduction","reception–transduction–response","negative vs positive feedback","interphase (G1,S,G2)","mitosis","checkpoints","apoptosis","cancer"],
+ q:[
+  {q:"The three stages of cell signaling in order are:",o:["Response, reception, transduction","Reception, transduction, response","Transduction, response, reception","Reception, response, transduction"],a:1,e:"A ligand is received, the signal is transduced through relays, then the cell responds."},
+  {q:"DNA is replicated during which phase of the cell cycle?",o:["G1 phase","S phase","G2 phase","M phase"],a:1,e:"S (synthesis) phase of interphase copies the DNA."},
+  {q:"Feedback that amplifies a response (moves it further from set point) is:",o:["Negative feedback","Positive feedback","Homeostasis","Transduction"],a:1,e:"Positive feedback intensifies the stimulus — e.g. during childbirth."},
+  {q:"A signaling molecule that binds to a receptor is called a:",o:["Ligand","Substrate","Codon","Enzyme"],a:0,e:"Ligands fit specific receptors like a key in a lock."},
+  {q:"Loss of cell-cycle control, causing unchecked division, leads to:",o:["Apoptosis","Cancer","Meiosis","Diffusion"],a:1,e:"Failed checkpoints allow damaged cells to keep dividing, forming tumors."}
+ ]},
+{t:"Heredity",
+ o:"<b>Meiosis</b> halves the chromosome number and shuffles alleles through <b>crossing over</b> and <b>independent assortment</b>. Mendel's laws predict offspring with <b>Punnett squares</b>. Non-Mendelian patterns include <b>incomplete dominance</b>, <b>codominance</b>, polygenic, and sex-linked traits. <b>Nondisjunction</b> causes chromosome disorders.",
+ terms:["meiosis","crossing over","independent assortment","law of segregation","genotype/phenotype","dominant/recessive","Punnett square","incomplete dominance","codominance","sex-linked traits","nondisjunction"],
+ q:[
+  {q:"Meiosis produces:",o:["2 diploid body cells","4 haploid gametes","2 haploid gametes","4 diploid cells"],a:1,e:"One diploid cell → four genetically varied haploid gametes."},
+  {q:"Homologous chromosomes exchange segments during:",o:["Mitosis","Crossing over","Replication","Translation"],a:1,e:"Crossing over in prophase I is a key source of genetic variation."},
+  {q:"A cross of Aa × Aa gives what phenotype ratio?",o:["1:1","9:3:3:1","3:1","1:2:1"],a:2,e:"3 dominant : 1 recessive for a simple dominant/recessive trait."},
+  {q:"Red × white flowers producing pink offspring shows:",o:["Codominance","Incomplete dominance","Complete dominance","Epistasis"],a:1,e:"Incomplete dominance blends the two phenotypes into an intermediate."},
+  {q:"Failure of chromosomes to separate during meiosis is:",o:["Crossing over","Nondisjunction","Segregation","Translocation"],a:1,e:"Nondisjunction gives gametes an abnormal chromosome number (e.g. trisomy 21)."}
+ ]},
+{t:"Gene Expression & Regulation",
+ o:"The <b>central dogma</b>: DNA → RNA → protein. <b>Transcription</b> (nucleus) copies a gene into mRNA; after <b>processing</b> (cap, tail, splicing) the mRNA exits to the <b>ribosome</b> for <b>translation</b>. Gene expression is regulated (operons, transcription factors, epigenetics). Try the hands-on lab below!",
+ terms:["central dogma","RNA polymerase","template vs coding strand","transcription","mRNA processing / splicing","codon / anticodon","tRNA","ribosome (A/P/E)","translation","start/stop codons","operons","transcription factors"],
+ lab:true,
+ q:[
+  {q:"The enzyme that builds mRNA from a DNA template is:",o:["DNA polymerase","RNA polymerase","Helicase","Ligase"],a:1,e:"RNA polymerase reads the template strand 3′→5′ and builds mRNA 5′→3′."},
+  {q:"The start codon that begins translation is:",o:["UAA","AUG","UGA","GGC"],a:1,e:"AUG codes for methionine and signals the start."},
+  {q:"Translation (protein building) occurs at the:",o:["Nucleus","Ribosome","Golgi","Nucleolus"],a:1,e:"Ribosomes in the cytoplasm or on the rough ER read mRNA codons."},
+  {q:"Introns are removed and exons joined during:",o:["Transcription initiation","RNA splicing","Translation","Replication"],a:1,e:"The spliceosome removes non-coding introns in the nucleus."},
+  {q:"The 3-base tRNA unit that pairs with an mRNA codon is the:",o:["Anticodon","Promoter","Operon","Allele"],a:0,e:"The anticodon is complementary and antiparallel to the codon."}
+ ]},
+{t:"Natural Selection",
+ o:"<b>Natural selection</b> acts on heritable variation: individuals with higher <b>fitness</b> survive and reproduce more. Evidence comes from fossils, homology, and molecular data. <b>Hardy-Weinberg</b> (p²+2pq+q²=1) describes a non-evolving population; <b>genetic drift</b>, gene flow, and mutation change allele frequencies. New species form by <b>speciation</b>.",
+ terms:["natural selection","variation","fitness","Hardy-Weinberg equilibrium","genetic drift","gene flow","directional/stabilizing/disruptive","speciation","phylogenetic trees","convergent evolution"],
+ q:[
+  {q:"Differential survival and reproduction based on heritable traits is:",o:["Genetic drift","Natural selection","Gene flow","Mutation"],a:1,e:"Selection favors advantageous traits, increasing their frequency over generations."},
+  {q:"In Hardy-Weinberg, p² + 2pq + q² equals:",o:["0","0.5","1","2"],a:2,e:"All genotype frequencies must sum to 1 (100% of the population)."},
+  {q:"A random change in allele frequencies, strongest in small populations, is:",o:["Natural selection","Genetic drift","Adaptation","Gene flow"],a:1,e:"Drift (e.g. bottleneck or founder effect) is random, not based on fitness."},
+  {q:"Selection that favors both extreme phenotypes over the average is:",o:["Directional","Stabilizing","Disruptive","Sexual"],a:2,e:"Disruptive selection can split a population and drive speciation."},
+  {q:"The formation of a new species is called:",o:["Mutation","Speciation","Migration","Adaptation"],a:1,e:"Often from reproductive isolation of populations over time."}
+ ]},
+{t:"Ecology",
+ o:"Ecology studies interactions among organisms and their environment. Populations grow <b>exponentially</b> then level off at <b>carrying capacity</b> (<b>logistic</b> growth). Species interact through competition and <b>symbiosis</b> (mutualism, commensalism, parasitism). Energy flows up <b>trophic levels</b> (~10% transferred); matter cycles (carbon, nitrogen).",
+ terms:["exponential vs logistic growth","carrying capacity","density-dependent/independent","mutualism","commensalism","parasitism","competition","trophic levels","10% energy rule","food web","carbon & nitrogen cycles","biodiversity"],
+ q:[
+  {q:"The maximum population size an environment can sustain is the:",o:["Biotic potential","Carrying capacity","Niche","Trophic level"],a:1,e:"Symbolized K; logistic growth levels off as the population nears it."},
+  {q:"Roughly how much energy passes from one trophic level to the next?",o:["1%","10%","50%","90%"],a:1,e:"The ~10% rule — most energy is lost as heat, limiting food-chain length."},
+  {q:"A relationship where both species benefit (+/+) is:",o:["Parasitism","Commensalism","Mutualism","Competition"],a:2,e:"E.g. bees and flowers. Commensalism is +/0, parasitism is +/−."},
+  {q:"J-shaped, unlimited population growth is described as:",o:["Logistic","Exponential","Stable","Declining"],a:1,e:"Exponential growth occurs with unlimited resources; real populations hit limits."},
+  {q:"Bacteria that convert atmospheric N₂ into usable forms are:",o:["Decomposers","Nitrogen-fixing bacteria","Producers","Herbivores"],a:1,e:"Nitrogen fixation makes nitrogen available to plants in the nitrogen cycle."}
+ ]}
+];
+
+// ============ RENDER ============
+const tabsEl=document.getElementById("tabs"), contentEl=document.getElementById("content");
+let active=0;
+function drawTabs(){
+  tabsEl.innerHTML="";
+  UNITS.forEach((u,i)=>{
+    const b=document.createElement("button");
+    b.className="tab"+(i===active?" on":"");
+    if(i!==active)b.style.borderLeft="4px solid "+COLORS[i];
+    b.innerHTML='<span class="u">U'+(i+1)+'</span> '+u.t;
+    b.onclick=()=>{active=i;render();};
+    tabsEl.appendChild(b);
+  });
+}
+function render(){
+  drawTabs();
+  const u=UNITS[active], c=COLORS[active];
+  contentEl.innerHTML="";
+  const p=document.createElement("section"); p.className="panel";
+  p.innerHTML='<span class="badge" style="background:'+c+'">AP BIOLOGY · UNIT '+(active+1)+'</span>'+
+    '<h2>'+u.t+'</h2><p class="overview">'+u.o+'</p>'+
+    '<div class="terms">'+u.terms.map(t=>'<span class="term">'+t+'</span>').join('')+'</div>';
+  contentEl.appendChild(p);
+
+  if(u.lab){ const labPanel=document.createElement("section"); labPanel.className="panel"; labPanel.id="labPanel";
+    labPanel.innerHTML='<h2>🔬 Hands-on: Protein Synthesis Lab</h2><p class="hint">Build a protein yourself — transcribe, process, then translate.</p><button class="btn primary" id="startLab">▶ Launch the lab</button><div id="labMount"></div>';
+    contentEl.appendChild(labPanel);
+    labPanel.querySelector("#startLab").onclick=function(){this.style.display="none";initLab(document.getElementById("labMount"));};
+  }
+
+  // quiz
+  const qp=document.createElement("section"); qp.className="panel";
+  qp.innerHTML='<h2>📝 Quiz yourself</h2>';
+  const qwrap=document.createElement("div"); qwrap.className="qwrap";
+  let score=0, answered=0;
+  const scoreEl=document.createElement("div"); scoreEl.className="score";
+  u.q.forEach((item,qi)=>{
+    const qd=document.createElement("div"); qd.className="q";
+    qd.innerHTML='<div class="qtext"><span class="n">Q'+(qi+1)+'.</span>'+item.q+'</div>';
+    const opts=document.createElement("div"); opts.className="opts";
+    const expl=document.createElement("div"); expl.className="explain";
+    expl.innerHTML="<b>"+(["A","B","C","D"][item.a])+".</b> "+item.e;
+    item.o.forEach((text,oi)=>{
+      const ob=document.createElement("button"); ob.className="opt"; ob.textContent=text;
+      ob.onclick=()=>{
+        if(ob.disabled)return;
+        opts.querySelectorAll(".opt").forEach(b=>b.disabled=true);
+        if(oi===item.a){ob.classList.add("correct");score++;}
+        else{ob.classList.add("wrong");opts.children[item.a].classList.add("correct");}
+        expl.classList.add("show"); answered++;
+        scoreEl.textContent="Score: "+score+" / "+u.q.length+(answered===u.q.length?"  ✓ unit complete":"");
+      };
+      opts.appendChild(ob);
+    });
+    qd.appendChild(opts); qd.appendChild(expl); qwrap.appendChild(qd);
+  });
+  qp.appendChild(qwrap); qp.appendChild(scoreEl);
+  contentEl.appendChild(qp);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+// ============ PROTEIN SYNTHESIS LAB ============
+function initLab(mount){
+  const DNA="TACAAACCGATT".split("");
+  const PAIR={A:"U",T:"A",G:"C",C:"G"};
+  const CODE={AUG:{aa:"Met"},UUU:{aa:"Phe"},GGC:{aa:"Gly"},UAA:{aa:"Stop"},GCU:{aa:"Ala"},UAC:{aa:"Tyr"},UGG:{aa:"Trp"},CAU:{aa:"His"}};
+  const stages=["Transcription","Processing","Translation","Protein"];
+  let stage=0, built=[], proc={cap:0,tail:0,splice:0}, codons=[], cIndex=0, chain=[];
+  mount.innerHTML='<div class="lab" id="lab"></div>';
+  const lab=mount.querySelector("#lab");
+  const base=(b,cls)=>'<div class="base '+(cls||'')+'" data-b="'+b+'">'+b+'</div>';
+  function prog(){return '<div class="labsteps">'+stages.map((s,i)=>'<span class="pill'+(i<stage?' done':'')+(i===stage?' on':'')+'">'+(i<stage?'✓ ':'')+s+'</span>').join('')+'</div>';}
+
+  function t1(){
+    lab.innerHTML=prog()+'<span class="loc nuc">● Nucleus</span><h3 style="margin:.2em 0">Step 1 — Transcription</h3>'+
+      '<p class="hint">Pair each DNA base with its RNA partner. RNA uses <b>U</b> not T. <b>A→U, T→A, G→C, C→G</b>.</p>'+
+      '<div class="seqrow"><span class="lbl">DNA template (3′→5′)</span><div id="dna" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>'+
+      '<div class="seqrow"><span class="lbl">mRNA you build (5′→3′)</span><div id="mrna" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>'+
+      '<div class="palette">'+["A","U","G","C"].map(b=>'<button class="btn base-btn" data-add="'+b+'">'+b+'</button>').join('')+'</div>'+
+      '<div class="feedback" id="fb"></div><button class="btn primary hidden" id="n1">Next: process →</button>';
+    paint();
+    lab.querySelectorAll("[data-add]").forEach(btn=>btn.onclick=()=>{
+      if(built.length>=DNA.length)return;
+      const want=PAIR[DNA[built.length]], got=btn.dataset.add, fb=lab.querySelector("#fb");
+      if(got===want){built.push(got);paint();
+        if(built.length===DNA.length){fb.textContent="mRNA complete: 5′-"+built.join("")+"-3′ 🎉";fb.className="feedback ok";lab.querySelector("#n1").classList.remove("hidden");}
+        else{fb.textContent="Correct!";fb.className="feedback ok";}
+      } else {fb.textContent="Not quite — DNA "+DNA[built.length]+" pairs with "+want+".";fb.className="feedback no";}
+    });
+    lab.querySelector("#n1").onclick=()=>{stage=1;t2();};
+    function paint(){
+      lab.querySelector("#dna").innerHTML=DNA.map((b,i)=>base(b,i===built.length?'cur':'')).join('');
+      lab.querySelector("#mrna").innerHTML=DNA.map((b,i)=>i<built.length?base(built[i],'good'):'<div class="base empty'+(i===built.length?' cur':'')+'">?</div>').join('');
+    }
+  }
+  function t2(){
+    stage=1;
+    lab.innerHTML=prog()+'<span class="loc nuc">● Nucleus</span><h3 style="margin:.2em 0">Step 2 — RNA processing</h3>'+
+      '<p class="hint">Finish the pre-mRNA. Do all three.</p>'+
+      '<div class="choices">'+[["cap","Add 5′ cap"],["tail","Add poly-A tail"],["splice","Splice out introns"]].map(x=>'<button class="btn" data-p="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+
+      '<div class="feedback" id="fb"></div>'+
+      '<div class="aptip"><b>AP tip:</b> Processing happens in the nucleus before mRNA exits. Alternative splicing lets one gene make several proteins.</div>'+
+      '<button class="btn primary hidden" id="n2">Send to ribosome →</button>';
+    lab.querySelectorAll("[data-p]").forEach(btn=>btn.onclick=()=>{
+      proc[btn.dataset.p]=1;btn.classList.add("primary");btn.disabled=true;
+      const fb=lab.querySelector("#fb"),msg={cap:"5′ cap added.",tail:"Poly-A tail added.",splice:"Introns removed, exons joined → mature mRNA."};
+      fb.textContent=msg[btn.dataset.p];fb.className="feedback ok";
+      if(proc.cap&&proc.tail&&proc.splice){fb.textContent="Mature mRNA ready — exiting through a nuclear pore!";lab.querySelector("#n2").classList.remove("hidden");}
+    });
+    lab.querySelector("#n2").onclick=()=>{stage=2;codons=[];for(let i=0;i<built.length;i+=3)codons.push(built.slice(i,i+3).join(""));cIndex=0;chain=[];t3();};
+  }
+  function t3(){
+    stage=2;
+    lab.innerHTML=prog()+'<span class="loc cyt">● Cytoplasm · Ribosome</span><h3 style="margin:.2em 0">Step 3 — Translation</h3>'+
+      '<p class="hint">For each <b>codon</b>, pick the amino acid its <b>tRNA</b> brings.</p>'+
+      '<div class="aptip"><b>AP tip:</b> Codons are read 5′→3′. The tRNA <b>anticodon</b> is complementary and antiparallel to the codon.</div>'+
+      '<div id="codons"></div><p class="lbl" id="prompt"></p><div class="choices" id="ch"></div><div class="feedback" id="fb"></div>'+
+      '<div class="seqrow"><span class="lbl">Polypeptide chain</span></div><div class="chain" id="chain"></div>';
+    nextCodon();
+    function nextCodon(){
+      lab.querySelector("#codons").innerHTML=codons.map((c,i)=>'<span class="codon'+(i===cIndex?' active':'')+(i<cIndex?' done':'')+'">'+c.split("").map(b=>base(b)).join('')+'</span>').join('');
+      drawChain();
+      if(cIndex>=codons.length)return;
+      const codon=codons[cIndex], correct=CODE[codon].aa;
+      lab.querySelector("#prompt").innerHTML="Codon <b>"+codon+"</b>"+(cIndex===0?" (start codon)":"")+" → amino acid?";
+      const pool=[...new Set(Object.values(CODE).map(x=>x.aa))].filter(a=>a!==correct);
+      const opts=[correct];while(opts.length<4&&pool.length)opts.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+      opts.sort(()=>Math.random()-.5);
+      lab.querySelector("#ch").innerHTML="";
+      opts.forEach(a=>{const b=document.createElement("button");b.className="btn";b.textContent=a;
+        b.onclick=()=>{const fb=lab.querySelector("#fb");
+          if(a===correct){chain.push(a);fb.textContent=(a==="Stop")?"Stop codon — release factor ends translation!":"Peptide bond formed — "+a+" added.";fb.className="feedback ok";cIndex++;nextCodon();}
+          else{fb.textContent=a+" isn't right for "+codon+".";fb.className="feedback no";}
+        };lab.querySelector("#ch").appendChild(b);});
+      if(cIndex>=codons.length)done();
+    }
+    function drawChain(){lab.querySelector("#chain").innerHTML=chain.map(aa=>'<span class="aa'+(aa==="Stop"?' stop':'')+'">'+aa+'</span>').join('<span style="color:var(--muted)">–</span>');}
+    function done(){stage=3;setTimeout(()=>{
+      lab.innerHTML=prog()+'<span class="loc cyt">● Cytoplasm</span><h3 style="margin:.2em 0">✅ Protein complete!</h3>'+
+        '<div class="chain" style="justify-content:center">'+chain.map(aa=>'<span class="aa'+(aa==="Stop"?' stop':'')+'">'+aa+'</span>').join('<span style="color:var(--muted)">–</span>')+'</div>'+
+        '<div class="aptip"><b>Remember:</b> Central dogma = DNA→RNA→protein. Transcription &amp; processing = <b>nucleus</b>; translation = <b>ribosome</b>.</div>'+
+        '<button class="btn primary" id="again">↺ Run again</button>';
+      lab.querySelector("#again").onclick=()=>{stage=0;built=[];proc={cap:0,tail:0,splice:0};codons=[];cIndex=0;chain=[];t1();};
+    },700);}
+    // handle case where all codons already resolved
+    const check=setInterval(()=>{if(cIndex>=codons.length&&stage===2){clearInterval(check);done();}},300);
+  }
+  t1();
+}
+
+render();
+</script>
+</body>
+</html>
