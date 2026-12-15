@@ -3,7 +3,7 @@
 An interactive, hands-on web tool for learning how cells build proteins —
 from DNA all the way to a finished protein.
 
-**▶️ Live site:** kolouring.github.io/protein-lab-/
+**▶️ Live site:** [kolouring.github.io/protein-lab-/](https://kolouring.github.io/protein-lab-/)
 
 ## What you do
 1. **Transcription** (in the nucleus) — pair DNA bases to build the mRNA strand.
