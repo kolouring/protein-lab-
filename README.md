@@ -1,20 +1,25 @@
-# 🧬 Protein Synthesis Lab
+# 🧬 AP Biology Study Hub
 
-An interactive, hands-on web tool for learning how cells build proteins —
-from DNA all the way to a finished protein.
+An interactive review tool covering all 8 units of AP Biology — key concepts,
+quick quizzes, and a hands-on protein synthesis lab.
 
-**▶️ Live site:** [kolouring.github.io/protein-lab-/](https://kolouring.github.io/protein-lab-/)
+**▶️ [Open the study hub](https://kolouring.github.io/protein-lab-/)**
 
-## What you do
-1. **Transcription** (in the nucleus) — pair DNA bases to build the mRNA strand.
-2. **RNA processing** — add the 5′ cap, poly-A tail, and splice out introns.
-3. **Translation** (at the ribosome) — read the mRNA codons and pick the
-   matching amino acids to build the protein.
+## Units
+1. Chemistry of Life
+2. Cell Structure & Function
+3. Cellular Energetics
+4. Cell Communication & the Cell Cycle
+5. Heredity
+6. Gene Expression & Regulation *(includes a hands-on protein synthesis lab)*
+7. Natural Selection
+8. Ecology
 
-## Concepts it covers
-RNA polymerase · template strand · codons & anticodons · tRNA ·
-start/stop codons · ribosome A/P/E sites · peptide bonds · and the
-cell location of every step.
+## Features
+- Key-concept summary + key terms for every unit
+- A 5-question quiz per unit with instant feedback and explanations
+- Interactive transcription → translation simulator (Unit 6)
 
 ## How to use
-Just open the live link — no install needed. Works on phone or computer.
+Open the link — no install, works on phone or laptop. Pick a unit tab and go.
+Great for quick review before a test or the AP exam.
